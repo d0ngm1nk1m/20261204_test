@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="점심과 저녁, 일주일 집밥 메뉴를 한눈에 확인하세요.">
+  <title>한 끼 | 주간 집밥 식단표</title>
+  <style>
+    :root { color-scheme: light; --ink:#111; --blue:#2f53ed; --light-blue:#a7b7ff; --line:#e2e2e2; --gutter:clamp(20px,5vw,80px); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; word-break:keep-all; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; }
+    :focus-visible { outline:2px solid #5377ff; outline-offset:4px; }
+    .wrap { width:min(100%, 1600px); margin:auto; padding-inline:var(--gutter); }
+    .nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .brand { display:inline-flex; align-items:center; gap:9px; font-size:24px; letter-spacing:-.09em; font-weight:950; }
+    .mark { width:18px; aspect-ratio:1; display:inline-block; background:var(--blue); border-radius:50%; box-shadow:inset 0 0 0 5px var(--blue),inset 0 0 0 7px white; }
+    .pill { display:inline-flex; align-items:center; justify-content:center; min-height:42px; border:1px solid currentColor; border-radius:100px; padding:0 16px; font-size:14px; font-weight:750; }
+    .pill:hover { background:var(--ink); color:white; border-color:var(--ink); }
+    .hero { overflow:hidden; isolation:isolate; }
+    .hero-stage { position:relative; display:flex; align-items:center; min-height:clamp(430px,43vw,660px); }
+    .intro { position:relative; z-index:2; padding:25px 0 55px; }
+    .eyebrow { margin:0 0 22px; color:var(--blue); font:700 14px/1.35 ui-monospace,monospace; letter-spacing:.12em; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:22px; font-size:clamp(55px,7.7vw,124px); font-weight:950; line-height:.99; letter-spacing:-.105em; }
+    h1 span { color:var(--blue); }
+    .lede { margin:0; color:#4b4b4b; font-size:clamp(16px,1.35vw,20px); line-height:1.65; letter-spacing:-.03em; }
+    .hero-image { position:absolute; z-index:1; display:block; width:min(60%,900px); height:auto; right:1.5%; bottom:0; transform:translate3d(0,calc(var(--scroll, 0) * -1px),0); pointer-events:none; }
+    .backdrop { position:absolute; z-index:-1; right:var(--gutter); bottom:-.16em; margin:0; color:#eee; white-space:nowrap; font:950 clamp(100px,16vw,245px)/.9 Impact,"Arial Black",sans-serif; letter-spacing:-.04em; transform:translate3d(calc(var(--scroll, 0) * -4px),0,0); }
+    .today-band { position:relative; background:var(--ink); color:white; }
+    .today-grid { min-height:198px; display:grid; grid-template-columns:.8fr 1fr 1fr; align-items:stretch; padding-block:28px; }
+    .today-title, .today-meal { padding:12px clamp(14px,3vw,44px); }
+    .today-title { padding-left:0; }
+    .today-meal { border-left:1px solid #3d3d3d; }
+    .today-band .eyebrow { color:var(--light-blue); margin-bottom:12px; }
+    .today-band h2 { margin-bottom:10px; font-size:clamp(24px,3vw,44px); line-height:1.08; letter-spacing:-.075em; }
+    .today-date { margin:0; color:#bcbcbc; font-size:15px; }
+    .meal-kind { color:var(--light-blue); font-size:14px; font-weight:800; margin-bottom:10px; }
+    .today-meal h3 { margin-bottom:10px; font-size:clamp(21px,2.4vw,37px); line-height:1.16; letter-spacing:-.06em; }
+    .today-meal .tags { color:#c5c5c5; }
+    .week { padding-top:clamp(52px,8vw,110px); padding-bottom:75px; scroll-margin-top:20px; }
+    .week-heading { display:flex; align-items:end; justify-content:space-between; gap:14px; margin-bottom:24px; }
+    .week-heading h2 { font-size:clamp(38px,5.5vw,76px); letter-spacing:-.087em; margin:0; line-height:1.08; }
+    .week-heading .eyebrow { margin-bottom:12px; }
+    .week-date { margin:0 0 4px; color:#414141; font-weight:700; white-space:nowrap; }
+    .table { border-top:2px solid var(--ink); }
+    .row { display:grid; grid-template-columns:minmax(70px,.5fr) repeat(2,minmax(0,1fr)); border-bottom:1px solid var(--line); scroll-margin-top:20px; }
+    .row > * { padding:clamp(12px,2vw,28px); min-width:0; }
+    .row > * + * { border-left:1px solid var(--line); }
+    .table-head { background:#f5f5f5; font-weight:850; }
+    .table-head > * { padding-block:13px; }
+    .day { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; align-content:center; }
+    .day strong { font-size:clamp(18px,2.4vw,35px); line-height:1.1; letter-spacing:-.06em; }
+    .day time { color:#565656; font-size:15px; }
+    .today-row { background:#f0f3ff; box-shadow:inset 4px 0 var(--blue); }
+    .today-label { color:var(--blue); font-size:14px; font-weight:850; }
+    .past-label { color:#565656; font-size:14px; }
+    .meal-name { display:block; font-size:clamp(17px,2vw,28px); line-height:1.25; letter-spacing:-.05em; }
+    .tags { color:#5a5a5a; margin:6px 0 0; font-size:14px; }
+    .actions { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; }
+    .actions:not(:has(button:not([hidden]))) { display:none; }
+    .action { border:0; background:transparent; min-height:34px; padding:0 2px; color:var(--blue); font-size:14px; font-weight:800; cursor:pointer; }
+    .action:hover { text-decoration:underline; }
+    .action:disabled { color:#626262; cursor:default; text-decoration:none; }
+    .storage-status { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:0 0 12px; color:#555; font-size:14px; }
+    .action[data-action="undo"] { color:#444; }
+    [hidden] { display:none !important; }
+    .notice { margin:6px 0 0; color:#694300; font-size:14px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    footer { border-top:1px solid var(--line); }
+    .footer-inner { display:flex; justify-content:space-between; align-items:center; min-height:90px; gap:12px; }
+    footer p { margin:0; color:#555; font-size:14px; }
+    @media (max-width:800px) {
+      .nav { min-height:66px; }
+      .hero-stage { display:block; min-height:0; }
+      .intro { padding:25px 0 0; }
+      .hero-image { position:relative; width:min(100%,620px); right:auto; margin:-2px auto -2%; }
+      .backdrop { right:auto; left:var(--gutter); font-size:clamp(75px,17vw,132px); }
+      .today-grid { grid-template-columns:1fr 1fr; padding-block:20px; min-height:0; }
+      .today-title { grid-column:1/-1; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; padding:0 0 15px; }
+      .today-title .eyebrow { display:none; }
+      .today-title h2 { margin:0; }
+      .today-meal { border-top:1px solid #3d3d3d; padding-block:14px 3px; }
+      .today-meal:nth-child(2) { border-left:0; padding-left:0; }
+      .week-heading { align-items:start; flex-direction:column; }
+    }
+    @media (max-width:480px) {
+      .row { grid-template-columns:60px repeat(2,minmax(0,1fr)); }
+      .row > * { padding-inline:10px; }
+      .day { display:grid; gap:5px; }
+      .day time,.today-label { font-size:14px; }
+    }
+    @media (max-width:480px) and (max-height:680px) {
+      .nav { min-height:58px; }
+      .intro { padding-top:12px; }
+      .intro .eyebrow { margin-bottom:12px; }
+      h1 { font-size:clamp(42px,13vw,55px); margin-bottom:12px; }
+      .hero-image { width:82%; }
+      .today-grid { padding-block:12px; }
+      .today-title { padding-bottom:8px; }
+      .today-meal { padding-top:8px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      .backdrop,.hero-image { transform:none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="nav wrap">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>한 끼</a>
+    <nav aria-label="주 메뉴"><a class="pill" href="#week">주간 식단표 보기</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-stage wrap">
+        <div class="intro">
+          <p class="eyebrow" lang="en">WEEKLY MEAL PLAN</p>
+          <h1 id="hero-title">오늘은<br><span>뭐 먹지?</span></h1>
+          <p class="lede">점심부터 저녁까지,<br>우리 집 일주일 식단을 한눈에.</p>
+        </div>
+        <p class="backdrop" aria-hidden="true">HOME TABLE</p>
+        <img class="hero-image" src="assets/home-cooking.webp" width="1320" height="880" alt="" fetchpriority="high">
+      </div>
+    </section>
+    <section class="today-band" aria-labelledby="today-title">
+      <div class="wrap today-grid">
+        <div class="today-title">
+          <p class="eyebrow" lang="en">ON THE TABLE</p>
+          <h2 id="today-title">오늘의 식탁</h2>
+          <p class="today-date" id="today-date"></p>
+        </div>
+        <div class="today-meal">
+          <p class="meal-kind">점심</p>
+          <h3 id="today-lunch"></h3>
+          <p class="tags" id="today-lunch-tags"></p>
+        </div>
+        <div class="today-meal">
+          <p class="meal-kind">저녁</p>
+          <h3 id="today-dinner"></h3>
+          <p class="tags" id="today-dinner-tags"></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap week" id="week" aria-labelledby="week-title">
+      <div class="week-heading">
+        <div>
+          <p class="eyebrow" lang="en">THE WEEKLY MENU</p>
+          <h2 id="week-title">이번 주 식단표</h2>
+        </div>
+        <p class="week-date" id="week-date"></p>
+      </div>
+      <div class="storage-status" id="storage-status" hidden>
+        <span role="status"></span>
+        <button class="action" type="button" hidden>다시 연결</button>
+      </div>
+      <div class="table" role="table" aria-labelledby="week-title">
+        <div class="row table-head" role="row">
+          <div role="columnheader">요일</div>
+          <div role="columnheader">점심</div>
+          <div role="columnheader">저녁</div>
+        </div>
+        <div id="week-rows" role="rowgroup"></div>
+      </div>
+      <p class="sr-only" id="announcement" role="status"></p>
+      <noscript><p>식단표를 보려면 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>한 끼</a><p>일주일 집밥 식단표</p></div></footer>
+  <script src="supabase-config.js" defer></script>
+  <script src="meal-plan-storage.js" defer></script>
+  <script src="meal-plan.js" defer></script>
+</body>
+</html>
